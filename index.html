@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>조리퐁 보드</title>
+<meta name="description" content="조리퐁 님의 오늘 할 일과 진행 상황을 한눈에 보는 개인 대시보드">
+<meta property="og:title" content="조리퐁 보드">
+<meta property="og:description" content="오늘의 방문간호 동선, 2권 전자책, 키즈룸, 생활 할 일을 한 화면에">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="조리퐁 보드">
+<meta name="theme-color" content="#FAF5EC">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.json">
+<link rel="preload" as="image" href="./room.jpg" fetchpriority="high">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#FAF5EC; --card:#FFFDF9; --ink:#372F27; --ink2:#6B5F54; --muted:#9A8E80;
+    --sage:#6F8F73; --sage-2:#9BB89A; --sage-3:#EFF5EC;
+    --coral:#E0907A; --coral-2:#FBE9E1;
+    --line:#ECE2D3; --line2:#F4EDE2;
+    --shadow:0 4px 16px rgba(112,85,52,.05);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); background:
+      radial-gradient(1100px 560px at 8% -8%, #FDF2E1 0%, rgba(253,242,225,0) 62%),
+      radial-gradient(900px 520px at 96% 2%, #EAF1E4 0%, rgba(234,241,228,0) 58%),
+      var(--bg);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    word-break:keep-all; overflow-wrap:break-word;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  .wrap{max-width:780px;margin:0 auto}
+
+  /* ── Hero ── */
+  .hero{position:relative;overflow:hidden;border-radius:0 0 30px 30px;background:#D9C9B4}
+  .hero-img{display:block;width:100%;height:clamp(262px, 68vw, 380px);object-fit:cover;object-position:50% 58%}
+  .hero-shade{position:absolute;inset:0;background:
+    radial-gradient(85% 72% at 8% 100%, rgba(26,17,10,.46) 0%, rgba(26,17,10,.20) 48%, rgba(26,17,10,0) 72%),
+    linear-gradient(to top, rgba(40,28,17,.95) 0%, rgba(40,28,17,.86) 22%, rgba(40,28,17,.58) 40%, rgba(40,28,17,.20) 62%, rgba(40,28,17,0) 82%)}
+  .hero-top{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;
+    background:rgba(54,40,26,.28);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .mask-toggle{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;font-family:inherit;
+    font-size:11.5px;font-weight:700;color:#fff;cursor:pointer;transition:.18s;
+    background:rgba(54,40,26,.28);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .mask-toggle[aria-pressed="true"]{background:rgba(255,255,255,.86);color:#4E6A53;border-color:rgba(255,255,255,.9)}
+  .mask-toggle:active{transform:scale(.96)}
+  .hero-text{position:absolute;left:0;right:0;bottom:0;padding:16px 20px 20px}
+  .hero-label{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;letter-spacing:.1em;color:#F7E7D2;opacity:.95;margin:0 0 8px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+  .hero-label::before{content:"";width:16px;height:1.5px;background:#F7E7D2;opacity:.7;border-radius:2px}
+  .hero h1{margin:0;font-size:clamp(23px, 6.4vw, 26px);line-height:1.3;font-weight:800;letter-spacing:-.035em;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+  .hero-sub{margin:8px 0 0;font-size:13.5px;font-weight:600;color:rgba(255,247,236,.96);letter-spacing:-.01em;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+  .hero-date{display:inline-block;margin:0 0 9px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;color:#FBEFDF;letter-spacing:.02em;font-variant-numeric:tabular-nums;
+    background:rgba(40,28,17,.42);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .hero-date em{font-style:normal;opacity:.72;margin-left:4px}
+
+  /* ── Stats ── */
+  .stats{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;
+    margin:-24px 14px 0;padding:13px 6px;border-radius:20px;
+    background:rgba(255,253,249,.94);border:1px solid rgba(255,255,255,.8);
+    box-shadow:0 10px 30px rgba(90,66,40,.13);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .stat{text-align:center;padding:0 2px;position:relative}
+  .stat + .stat::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--line)}
+  .stat-num{display:block;font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .stat-num small{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:1px}
+  .stat-label{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:-.01em}
+
+  /* ── Tabs ── */
+  .tabs{position:sticky;top:0;z-index:20;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 8px;margin-top:12px;
+    background:linear-gradient(to bottom, rgba(250,245,236,.97) 55%, rgba(250,245,236,.80) 100%);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;
+    padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:#FFFDF9;
+    font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:-.02em;
+    transition:transform .15s ease, background .2s ease, color .2s ease, box-shadow .2s ease, border-color .2s ease}
+  .tab:active{transform:scale(.96)}
+  .tab.active{background:var(--sage);border-color:var(--sage);color:#fff;box-shadow:0 6px 16px rgba(111,143,115,.32)}
+
+  /* ── Panels & cards ── */
+  main{padding:2px 14px 0}
+  .panel{display:none}
+  .panel.active{display:block;animation:rise .3s cubic-bezier(.22,.7,.3,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 15px 13px;margin:12px 0;box-shadow:var(--shadow)}
+  .card-head{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+  .card-head h2{flex:1;margin:0;font-size:15px;font-weight:800;letter-spacing:-.03em;line-height:1.35}
+  .count{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--sage);background:var(--sage-3);
+    padding:3px 8px;border-radius:999px;font-variant-numeric:tabular-nums;transition:.2s}
+  .count.done{background:var(--sage);color:#fff}
+  .sub{margin:3px 0 0;font-size:12px;line-height:1.55;color:var(--muted);letter-spacing:-.01em}
+  .bar{height:5px;border-radius:99px;background:#F2EADD;overflow:hidden;margin:10px 0 8px}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--sage),var(--sage-2));transition:width .35s ease}
+
+  /* rows */
+  .rows{margin-top:4px}
+  .row{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-top:1px solid var(--line2);cursor:pointer;position:relative}
+  .row:first-child{border-top:0}
+  .ck{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .box{flex:0 0 auto;width:21px;height:21px;margin-top:1px;border-radius:7px;border:1.6px solid #DACDBB;background:#fff;position:relative;transition:.18s ease}
+  .box::after{content:"";position:absolute;left:6.5px;top:2.5px;width:5px;height:9.5px;border:solid #fff;border-width:0 2px 2px 0;
+    transform:rotate(45deg) scale(.35);opacity:0;transition:.18s ease}
+  .ck:checked ~ .box{background:var(--sage);border-color:var(--sage);box-shadow:0 2px 8px rgba(111,143,115,.3)}
+  .ck:checked ~ .box::after{opacity:1;transform:rotate(45deg) scale(1)}
+  .ck:focus-visible ~ .box{outline:2px solid var(--sage-2);outline-offset:2px}
+  .row-main{flex:1;min-width:0}
+  .row-title{display:block;font-size:14px;font-weight:650;letter-spacing:-.02em;transition:color .2s ease}
+  .row-note{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.48;letter-spacing:-.01em;transition:opacity .2s}
+  .ck:checked ~ .row-main .row-title{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#C9BCA9}
+  .ck:checked ~ .row-main .row-note{opacity:.55}
+  .tag{flex:0 0 auto;font-size:10px;font-weight:800;padding:3px 7px;margin-top:2px;border-radius:6px;background:var(--coral-2);color:#B4694F;white-space:nowrap;letter-spacing:-.01em}
+
+  /* timeline */
+  .timeline{list-style:none;margin:12px 0 0;padding:0}
+  .tl{display:flex;gap:11px;position:relative;align-items:flex-start}
+  .tl:not(:last-child)::before{content:"";position:absolute;left:12.5px;top:32px;bottom:-4px;width:1.5px;
+    background:repeating-linear-gradient(to bottom,#E3D8C7 0 4px,rgba(0,0,0,0) 4px 8px)}
+  .tl-dot{flex:0 0 auto;width:26px;height:26px;margin-top:8px;border-radius:50%;background:#F4EDE2;color:var(--ink2);
+    font-size:11.5px;font-weight:800;display:grid;place-items:center;z-index:1;transition:.2s ease;font-variant-numeric:tabular-nums}
+  .tl.done .tl-dot{background:var(--sage);color:#fff;box-shadow:0 3px 10px rgba(111,143,115,.28)}
+  .tl-body{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;position:relative}
+  .tl-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .tl-name{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.02em;transition:.2s}
+  .pill{font-size:10px;font-weight:800;color:#B4694F;background:var(--coral-2);padding:2px 6px;border-radius:5px;letter-spacing:-.02em}
+  .tl-note{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .tl-body .ck:checked ~ .tl-main .tl-name{color:var(--muted)}
+  .tl-main{flex:1;min-width:0}
+  .tl-body .box{margin-top:0}
+  .pname{transition:filter .25s ease}
+  .masked .pname{filter:blur(5px);opacity:.85}
+  .mini{flex:0 0 auto;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--ink2);background:#FBF6EC;
+    border:1px solid var(--line);border-radius:999px;padding:4px 9px;letter-spacing:-.01em;cursor:pointer;transition:.15s}
+  .mini:active{transform:scale(.95)}
+  .mini[aria-pressed="true"]{background:var(--sage-3);border-color:#D9E6D4;color:#547058}
+
+  /* money */
+  .big-money{display:block;margin:10px 0 2px}
+  .bm-num{font-size:27px;font-weight:800;letter-spacing:-.045em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .bm-num em{font-style:normal;font-size:14px;font-weight:800;margin-left:2px}
+  .bm-cap{display:block;margin-top:3px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+  .money{display:grid;gap:8px;margin-top:14px}
+  .mrow{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px}
+  .mlabel{font-size:11px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .mbar{height:9px;border-radius:99px;background:#F3EBDE;overflow:hidden}
+  .mbar > i{display:block;height:100%;border-radius:99px}
+  .mbar .b1{width:78%;background:linear-gradient(90deg,#DCC9A2,#EBDCB6)}
+  .mbar .b2{width:88%;background:linear-gradient(90deg,#A9C2A4,#C3D6BC)}
+  .mbar .b3{width:98%;background:linear-gradient(90deg,var(--sage),#8FAE8C)}
+  .mamt{font-size:12px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+  /* notes & chips */
+  .notes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+  .notes li{position:relative;padding-left:12px;font-size:12px;line-height:1.55;color:var(--ink2);letter-spacing:-.01em}
+  .notes li::before{content:"";position:absolute;left:2px;top:7px;width:4px;height:4px;border-radius:50%;background:var(--coral);opacity:.7}
+  .notes b{font-weight:800;color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+  .chip{font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;background:var(--sage-3);color:#547058;border:1px solid #DFEADA;letter-spacing:-.01em}
+  .chip.warm{background:var(--coral-2);color:#B4694F;border-color:#F6DCD1}
+  .quote{margin:12px 0 2px;padding:14px 16px;border-radius:15px;border:1px dashed #E4D8C4;
+    background:linear-gradient(135deg,#FCF4E7,#F3F8F0);font-size:13.5px;line-height:1.8;font-weight:650;letter-spacing:-.02em}
+  .quote small{display:block;margin-top:8px;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+
+  /* compare */
+  .cmp{display:grid;gap:8px;margin-top:12px}
+  .cmp-item{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:13px;background:#FBF6EC;border:1px solid #F1E7D6}
+  .cmp-item.best{background:var(--sage-3);border-color:#D9E6D4}
+  .cmp-name{flex:1;min-width:0;font-size:12.5px;font-weight:700;letter-spacing:-.02em}
+  .cmp-name span{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px}
+  .cmp-price{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+  .badge-best{font-size:9px;font-weight:800;color:#fff;background:var(--sage);padding:2px 5px;border-radius:5px;vertical-align:2px;margin-left:4px}
+
+  /* textarea */
+  textarea{display:block;width:100%;min-height:88px;margin-top:10px;padding:12px 13px;border-radius:14px;
+    border:1px solid var(--line);background:#FFFDF8;font-family:inherit;font-size:13.5px;line-height:1.65;
+    color:var(--ink);resize:vertical;letter-spacing:-.01em}
+  textarea::placeholder{color:#BCAF9F}
+  textarea:focus{outline:none;border-color:#BFCDB9;box-shadow:0 0 0 3px rgba(111,143,115,.12)}
+  .saved{min-height:13px;margin-top:5px;text-align:right;font-size:10.5px;color:var(--muted)}
+
+  .go{display:inline-flex;align-items:center;gap:5px;margin-top:12px;padding:9px 13px;border-radius:11px;
+    border:1px solid #DFEADA;background:var(--sage-3);color:#4E6A53;font-family:inherit;font-size:12px;font-weight:800;
+    letter-spacing:-.02em;cursor:pointer;transition:.15s}
+  .go:active{transform:scale(.97)}
+
+  /* footer */
+  .foot{padding:22px 22px 8px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.75;letter-spacing:-.01em}
+  .foot strong{color:var(--ink2);font-weight:700;font-variant-numeric:tabular-nums}
+  .foot .lock{display:block;margin-top:8px;font-size:10.5px;opacity:.9}
+  .foot .reset{margin-top:10px;display:inline-block;border:0;background:none;font-family:inherit;font-size:11px;
+    font-weight:700;color:#A99A88;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+
+  @media (min-width: 820px){
+    .wrap{max-width:980px;padding:26px 24px 34px}
+    .card-head h2{font-size:16px}
+    .row-title{font-size:14.5px}
+    .row-note{font-size:12px}
+    .sub{font-size:12.5px}
+    .tl-name{font-size:15px}
+    .tl-note{font-size:12px}
+    .stat-num{font-size:16px}
+    .quote{font-size:14.5px}
+    .hero{border-radius:28px;box-shadow:0 22px 54px rgba(90,66,40,.17)}
+    .hero-img{height:clamp(330px, 34vw, 430px)}
+    .hero-text{padding:24px 30px 28px}
+    .hero h1{font-size:clamp(30px, 3.2vw, 40px)}
+    .hero-sub{font-size:15px}
+    .hero-date{font-size:12.5px}
+    .card{padding:18px 18px 15px}
+    .notes li{font-size:12.5px}
+    .bm-num{font-size:30px}
+    .quote{font-size:15px}
+    .hero-top{top:18px;left:20px;right:20px}
+    .stats{margin:-26px 26px 0;max-width:600px}
+    .tabs{top:0;justify-content:center;border-radius:18px;padding:10px 16px 9px}
+    main{padding:2px 4px 0}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+    .grid .card{margin:0}
+    .span-2{grid-column:1 / -1}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <img class="hero-img" src="./room.jpg" alt="해운대 바다가 보이는 아늑한 방 일러스트" fetchpriority="high">
+    <div class="hero-shade"></div>
+    <div class="hero-top">
+      <span class="hero-badge">🐧 조리퐁 보드</span>
+      <button class="mask-toggle" id="maskBtn" aria-pressed="false" aria-label="환자 이름 가리기">🙈 가리기</button>
+    </div>
+    <div class="hero-text">
+      <p class="hero-date">2026. 12. 02 <em>수요일</em></p>
+      <p class="hero-label">오늘의 핵심 한 줄</p>
+      <h1>12월 첫 수요일,<br>혼자 도는 방문간호 날</h1>
+      <p class="hero-sub">7명 동선 · <span class="pname">김순*</span> 님 약 1주일분 챙기기</p>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num" id="statVisit">0/7</span>
+      <span class="stat-label">오늘 방문</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">177~228<small>만</small></span>
+      <span class="stat-label">12월 예상 (세전)</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="statToday">0/7</span>
+      <span class="stat-label">오늘 체크</span>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="보드 탭">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="today">☀️ 오늘</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="visit">🏥 방문간호</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="book">📖 2권 전자책</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="kids">🎈 키즈룸</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="life">📦 생활</button>
+  </nav>
+
+  <main>
+    <!-- ───────── 오늘 ───────── -->
+    <section class="panel active" id="panel-today" role="tabpanel" aria-label="오늘">
+      <div class="grid">
+        <section class="card span-2">
+          <div class="card-head"><h2>🕘 오늘의 시간표</h2></div>
+          <p class="sub">남천역 앞 한의원 · 단독 방문 (원장님 동행 없음)</p>
+          <ul class="notes">
+            <li><b>09:00</b> 한의원 출근, 약 봉수·초음파 준비</li>
+            <li><b>09:30 ~</b> 방문 7곳 (점심 1시간은 무급)</li>
+            <li><b>마지막 집 후</b> 차 안에서 30초 메모 → 2줄 차팅 정리</li>
+            <li><b>18:00</b> 귀가 (9~6 기준)</li>
+          </ul>
+          <button class="go" data-goto="visit">방문 체크하러 가기 →</button>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>✅ 오늘 꼭 챙길 것</h2>
+            <span class="count">0/4</span>
+          </div>
+          <div class="bar"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="t1" data-today="1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title"><span class="pname">김순*</span> 님 약 1주일분 확인</span>
+                <span class="row-note">오늘의 핵심. 봉수 빠진 약 없는지 보고 챙겨 두기</span>
+              </span>
+              <span class="tag">핵심</span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="t2" data-today="1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">초음파 젤 보온해 들고 가기</span>
+                <span class="row-note">겨울엔 차가워서 손님들이 놀라심</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="t3" data-today="1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">집 나가기 전 7명 순서 한 번 훑기</span>
+                <span class="row-note">순서는 방문간호 탭에서 바로 체크</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="t4" data-today="1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">귀가 후 차팅 정리</span>
+                <span class="row-note">혈압 수치 대신 원장님 시술 한 줄 · ~함/~보임 평어체</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>🎯 오늘 정할 것</h2>
+            <span class="count">0/3</span>
+          </div>
+          <div class="bar"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="t5" data-today="1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">키카 화장실 청소 알바 1명 정하기</span>
+                <span class="row-note">2만 원 · 지원자 12명 중 선택해서 연락</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="t6" data-today="1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">2권 표지 1안 vs 3안 고르기</span>
+                <span class="row-note">1안은 클릭 유인, 3안은 한 줄 카피가 세게 들어간 쪽</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="t7" data-today="1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">한샘 식탁 미나 vs 플로 결정</span>
+                <span class="row-note">4.4만 원 차이 · 12월 신한카드 이벤트 기간</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card span-2">
+          <div class="card-head"><h2>📝 메모</h2><span class="count" style="background:transparent;padding:0;font-weight:600;color:var(--muted)">자동 저장</span></div>
+          <textarea id="note" placeholder="오늘 기억할 것, 손님 응대, 원장님께 물어볼 것…"></textarea>
+          <div class="saved" id="saved"></div>
+        </section>
+
+        <section class="card span-2">
+          <div class="card-head"><h2>📅 이번 주 남은 근무</h2></div>
+          <ul class="notes">
+            <li><b>12/4 (금)</b> 원장님 동행 5곳 — 해운대 2 · 수영구 3</li>
+            <li>금요일엔 다음 주 약을 미리 챙겨 두면 다음 수요일 아침이 편해짐</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ───────── 방문간호 ───────── -->
+    <section class="panel" id="panel-visit" role="tabpanel" aria-label="방문간호">
+      <div class="grid">
+        <section class="card">
+          <div class="card-head">
+            <h2>🏥 오늘 방문 · 12/2 (수)</h2>
+            <span class="count">0/7</span>
+          </div>
+          <p class="sub">단독 7곳 · 방문한 집은 체크하면 순서가 초록으로 바뀝니다</p>
+          <div class="bar"><i></i></div>
+          <ol class="timeline">
+            <li class="tl">
+              <span class="tl-dot">1</span>
+              <label class="tl-body">
+                <input class="ck" type="checkbox" data-key="v1">
+                <span class="tl-main"><span class="tl-name pname">임순*</span><span class="tl-note">2.4주 · 첫 집</span></span>
+                <span class="box" aria-hidden="true"></span>
+              </label>
+            </li>
+            <li class="tl">
+              <span class="tl-dot">2</span>
+              <label class="tl-body">
+                <input class="ck" type="checkbox" data-key="v2">
+                <span class="tl-main">
+                  <span class="tl-head"><span class="tl-name pname">김순*</span><span class="pill">약 1주일분</span></span>
+                  <span class="tl-note">1.3주 · 같은 건물 · 약 봉수 확인</span>
+                </span>
+                <span class="box" aria-hidden="true"></span>
+              </label>
+            </li>
+            <li class="tl">
+              <span class="tl-dot">3</span>
+              <label class="tl-body">
+                <input class="ck" type="checkbox" data-key="v3">
+                <span class="tl-main"><span class="tl-name pname">김태*</span><span class="tl-note">1.3주 · 같은 건물 이웃</span></span>
+                <span class="box" aria-hidden="true"></span>
+              </label>
+            </li>
+            <li class="tl">
+              <span class="tl-dot">4</span>
+              <label class="tl-body">
+                <input class="ck" type="checkbox" data-key="v4">
+                <span class="tl-main"><span class="tl-name pname">김정*</span><span class="tl-note">1.3주</span></span>
+                <span class="box" aria-hidden="true"></span>
+              </label>
+            </li>
+            <li class="tl">
+              <span class="tl-dot">5</span>
+              <label class="tl-body">
+                <input class="ck" type="checkbox" data-key="v5">
+                <span class="tl-main"><span class="tl-name pname">동문*</span><span class="tl-note">1.3주</span></span>
+                <span class="box" aria-hidden="true"></span>
+              </label>
+            </li>
+            <li class="tl">
+              <span class="tl-dot">6</span>
+              <label class="tl-body">
+                <input class="ck" type="checkbox" data-key="v6">
+                <span class="tl-main"><span class="tl-name pname">오상*</span><span class="tl-note">1.3주 · 민락동</span></span>
+                <span class="box" aria-hidden="true"></span>
+              </label>
+            </li>
+            <li class="tl">
+              <span class="tl-dot">7</span>
+              <label class="tl-body">
+                <input class="ck" type="checkbox" data-key="v7">
+                <span class="tl-main"><span class="tl-name pname">정*</span><span class="tl-note">2.4주 · 마지막 집</span></span>
+                <span class="box" aria-hidden="true"></span>
+              </label>
+            </li>
+          </ol>
+          <ul class="notes">
+            <li><b class="pname">노두*</b> 님은 주소 확인 전이라 오늘 동선에서 빠졌어요</li>
+            <li><span class="pname">최금*·이윤*</span>는 모자라 한 집 — 이번 주(2.4주)엔 없는 명단</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>💰 12월 예상 수입</h2></div>
+          <p class="sub">수·금 주 2일 · 9~6시(하루 8건) 기준 · 세전</p>
+          <div class="big-money">
+            <span class="bm-num">198~205<em>만 원</em></span>
+            <span class="bm-cap">12월은 수 5회 · 금 4회 = 9일</span>
+          </div>          <div class="money">
+            <div class="mrow">
+              <span class="mlabel">8일 달</span>
+              <span class="mbar"><i class="b1"></i></span>
+              <span class="mamt">177~182만</span>
+            </div>
+            <div class="mrow">
+              <span class="mlabel">9일 달</span>
+              <span class="mbar"><i class="b2"></i></span>
+              <span class="mamt">198~205만</span>
+            </div>
+            <div class="mrow">
+              <span class="mlabel">10일 달</span>
+              <span class="mbar"><i class="b3"></i></span>
+              <span class="mamt">220~228만</span>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>12/25 크리스마스 쉬면 8일 달 → <b>177~182만</b>으로 내려감</li>
+            <li>9일 달 기준 3.3% 떼면 실수령 약 <b>191~198만</b></li>
+            <li>9~5시(7시간)로 줄이면 9일 달 <b>172~177만</b></li>
+            <li>재가센터 반일(3집) 한 번 붙이면 8일 달도 200만 선</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>⚠️ 미해결</h2>
+            <span class="count">0/2</span>
+          </div>
+          <div class="bar"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="u1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">노두* 님 주소 확인</span>
+                <span class="row-note">2.4주 명단 · 네이버지도 '재택방문' 리스트 22곳</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="u2">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">그린한의원 11월 급여 차액 확인</span>
+                <span class="row-note">약 13.5만 원 부족 · 교통비 29만 + 간호비 11.5만 기준</span>
+              </span>
+              <span class="tag">돈</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>📌 12월 운영 메모</h2></div>
+          <ul class="notes">
+            <li>이번 달은 <b>주 2회</b>로 체력·겨울 운전 익히기</li>
+            <li>여력 되면 격주 하루 추가(주 2.5일, 월 10일)로 200만+</li>
+            <li>첫 달은 복지사 동행으로 주차·비번·성향 파악</li>
+            <li>1월부터 금요일 동행일에 다음 주 약 미리 챙기기</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ───────── 2권 전자책 ───────── -->
+    <section class="panel" id="panel-book" role="tabpanel" aria-label="2권 전자책">
+      <div class="grid">
+        <section class="card span-2">
+          <div class="card-head"><h2>📖 2권 (가제)</h2></div>
+          <p style="margin:6px 0 0;font-size:18px;font-weight:800;letter-spacing:-.035em;line-height:1.4">《어쩌다 보니 간호사,<br>병원 밖에서 살아남기》</p>
+          <p class="sub">재택의료센터 소속 방문간호사 실전서 · 크몽 선런칭 트랙</p>
+          <div class="chips">
+            <span class="chip">Part 1~5 초안 완료</span>
+            <span class="chip">6쪽 출간 기획서 완료</span>
+            <span class="chip warm">12월 초고 진행 중</span>
+          </div>
+          <ul class="notes">
+            <li><b>12월</b> 초고 → <b>1월</b> 퇴고 → <b>1~2월</b> 크몽 런칭</li>
+            <li>시장에 '재택의료센터 방문간호사 실전' 자리가 비어 있음 — 지금이 선점 타이밍</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>🧾 남은 할 일</h2>
+            <span class="count">0/4</span>
+          </div>
+          <div class="bar"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="b1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">표지 1안·3안 중 선택</span>
+                <span class="row-note">1안 클릭 유인 / 3안 카피 강함</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="b2">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">재택의료협회 강의 PDF 반영</span>
+                <span class="row-note">20시간 강의 자료 20개 · 2025년 초 센터 자료</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="b3">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">크몽 등록 준비</span>
+                <span class="row-note">가격 1.9만~2.9만 원 선 · 상세 페이지 문구</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="b4">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">투고처 결정</span>
+                <span class="row-note">출판사 투고 · 와디즈 중 어디로 먼저</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>✍️ 이 책의 카피</h2></div>
+          <div class="quote">
+            탈임상을 소망하는 간호사는 넘쳐나<br>
+            내 시간 가지고 적당히 돈 벌고<br>
+            최고의 사치는 시간부자
+            <small>조리퐁 님이 정한 핵심 카피</small>
+          </div>
+          <ul class="notes">
+            <li>수당은 <b>예시·시뮬레이션</b>으로, 기관·지역·액수는 특정하지 않기</li>
+            <li>치료는 처방이 아니라 <b>간호사의 관찰·보조 시선</b>으로</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ───────── 키즈룸 ───────── -->
+    <section class="panel" id="panel-kids" role="tabpanel" aria-label="키즈룸">
+      <div class="grid">
+        <section class="card">
+          <div class="card-head">
+            <h2>🎈 이번 주 매장</h2>
+            <span class="count">0/4</span>
+          </div>
+          <div class="bar"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">화장실 청소 알바 1명 선택</span>
+                <span class="row-note">2만 원 · 지원자 12명 · 정해지면 바로 연락</span>
+              </span>
+              <span class="tag">2만 원</span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k2">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">건물주 문자 발송 확인</span>
+                <span class="row-note">소장님 응대는 나에게 먼저 — 11/30 초안 전달함</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k3">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">인스타 포스팅 발행</span>
+                <span class="row-note">@uriggiri_haeundae · 리뉴얼한 톤으로</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k4">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">당근 광고 켜기</span>
+                <span class="row-note">평일 빈 시간 채우는 게 목표</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>🔧 시설 보수</h2>
+            <span class="count">0/3</span>
+          </div>
+          <div class="bar"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k5">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main"><span class="row-title">종량제 봉투 구매</span><span class="row-note">12월 목록에 올린 것</span></span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k6">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main"><span class="row-title">블록 보수</span></span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k7">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main"><span class="row-title">낚시존 정리</span></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card span-2">
+          <div class="card-head">
+            <h2>✈️ 에어비앤비 체험</h2>
+            <span class="count">0/3</span>
+          </div>
+          <p class="sub">15분 호스트 웰컴형 키즈카페 대관 · 심사 3~4주 · 수수료 20%</p>
+          <div class="chips">
+            <span class="chip">한글 커스텀 에코백 + 티타임 90분</span>
+            <span class="chip">낙관 '밤토리네'</span>
+            <span class="chip warm">겨울 오픈은 12월 초 신청</span>
+          </div>
+          <div class="bar"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k8">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">샘플 에코백 만들고 사진 5장 찍기</span>
+                <span class="row-note">글자 없는 고화질 · 생성 목업 말고 실물로</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k9">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">3단계 일정표 정리</span>
+                <span class="row-note">웰컴 티·이름 카드 15분 → 에코백 45분 → 자유놀이·티타임 30분</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="k10">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">에어비앤비 등록 신청 넣기</span>
+                <span class="row-note">완벽해지기 전에 심사부터 · 예약 오픈은 1월로</span>
+              </span>
+            </label>
+          </div>
+          <ul class="notes">
+            <li>체험은 <b>호스트가 직접 진행</b>, 음식은 시판 다과·티백으로</li>
+            <li>첫 달 1인 <b>2.9만~3.2만 원</b>으로 리뷰 5~10개 모으기</li>
+          </ul>
+        </section>
+
+        <section class="card span-2">
+          <div class="card-head"><h2>🔑 건물주 · 소장님</h2></div>
+          <ul class="notes">
+            <li>11/30에 정중한 문자 초안 전달 — <b>실제 발송·답변은 아직 확인 안 됨</b></li>
+            <li>요지: 반복되는 손님 컴플레인, 환불로 인한 영업 피해, 응대는 임차인에게 먼저 연락해 달라</li>
+            <li>지역카페 소문이 걱정되는 손님 건도 아직 답장 없음</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ───────── 생활 ───────── -->
+    <section class="panel" id="panel-life" role="tabpanel" aria-label="생활">
+      <div class="grid">
+        <section class="card">
+          <div class="card-head">
+            <h2>📦 체험단</h2>
+            <span class="count">0/1</span>
+          </div>
+          <div class="bar"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="l1">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">클립뷰 선정 결과 확인</span>
+                <span class="row-note">무료 배송형 10건 신청 완료 · 발표 대기 중</span>
+              </span>
+              <span class="tag">10건</span>
+            </label>
+          </div>
+          <ul class="notes">
+            <li>당첨되면 수령 후 <b>10일 안에</b> 블로그 리뷰</li>
+            <li>1,000자 · 사진 15장 · 동영상 1개 · 6개월 유지</li>
+            <li>빼고 싶은 건 선정 전에 마이페이지에서 취소 가능</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>🪑 한샘 식탁</h2>
+            <span class="count">0/1</span>
+          </div>
+          <div class="cmp">
+            <div class="cmp-item">
+              <span class="cmp-name">미나 스틸<span>원형 · 스틸 다리</span></span>
+              <span class="cmp-price">24.5만</span>
+            </div>
+            <div class="cmp-item">
+              <span class="cmp-name">플로<span>원형 · 4.4만 원 더</span></span>
+              <span class="cmp-price">28.9만</span>
+            </div>
+            <div class="cmp-item">
+              <span class="cmp-name">페블 체어<span>의자 1개</span></span>
+              <span class="cmp-price">13.58만</span>
+            </div>
+          </div>
+          <div class="bar" style="margin-top:12px"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="l2">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">식탁·의자 결정하고 주문</span>
+                <span class="row-note">12월 신한카드 이벤트 응모·결제</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card span-2">
+          <div class="card-head">
+            <h2>🧺 생활 정비</h2>
+            <span class="count">0/3</span>
+          </div>
+          <div class="bar"><i></i></div>
+          <div class="rows">
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="l3">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">알뜰폰으로 갈아타기</span>
+                <span class="row-note">LG 회선 → SKT·KT망 · 유심/eSIM 방식 정하기</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="l4">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">왼팔 치료 진료 잡기</span>
+                <span class="row-note">팔 뻗을 때·속근육 쪽 통증 · 정형외과 vs 한의원</span>
+              </span>
+            </label>
+            <label class="row">
+              <input class="ck" type="checkbox" data-key="l5">
+              <span class="box" aria-hidden="true"></span>
+              <span class="row-main">
+                <span class="row-title">사주 입문 12쪽 합본 공부</span>
+                <span class="row-note">1~3강 학습지 · 하루 한 장씩</span>
+              </span>
+            </label>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    최종 업데이트 <strong>2026.12.02 00:15 KST</strong><br>
+    매일 아침 브리핑 때 자동으로 갱신될 예정이에요 🐧
+    <span class="lock">공개 페이지 — 환자 연락처·주소 같은 민감정보는 담지 않았어요</span>
+    <button class="reset" id="resetBtn">체크 초기화</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'cholipong-board-v1';
+  var state = { checks: {}, note: '', tab: 'today', masked: false };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var saved = JSON.parse(raw);
+      state.checks = saved.checks || {};
+      state.note = typeof saved.note === 'string' ? saved.note : '';
+      state.tab = saved.tab || 'today';
+      state.masked = !!saved.masked;
+    }
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var cks = Array.prototype.slice.call(document.querySelectorAll('.ck'));
+  var counters = [];
+
+  cks.forEach(function (ck) {
+    var key = ck.dataset.key;
+    if (!key) return;
+    ck.checked = !!state.checks[key];
+    ck.addEventListener('change', function () {
+      state.checks[key] = ck.checked;
+      save();
+      refresh();
+    });
+  });
+
+  // per-card progress
+  Array.prototype.forEach.call(document.querySelectorAll('.card'), function (card) {
+    var items = Array.prototype.slice.call(card.querySelectorAll('.ck'));
+    if (!items.length) return;
+    var badge = card.querySelector('.count');
+    var fill = card.querySelector('.bar > i');
+    counters.push(function () {
+      var done = items.filter(function (i) { return i.checked; }).length;
+      if (badge) {
+        badge.textContent = done + '/' + items.length;
+        badge.classList.toggle('done', done === items.length);
+      }
+      if (fill) fill.style.width = (done / items.length * 100) + '%';
+    });
+  });
+
+  var statVisit = document.getElementById('statVisit');
+  var statToday = document.getElementById('statToday');
+
+  function refresh() {
+    counters.forEach(function (fn) { fn(); });
+
+    var visits = document.querySelectorAll('.tl .ck');
+    var visitDone = document.querySelectorAll('.tl .ck:checked').length;
+    statVisit.textContent = visitDone + '/' + visits.length;
+
+    var todayCks = document.querySelectorAll('.ck[data-today]');
+    var todayDone = document.querySelectorAll('.ck[data-today]:checked').length;
+    statToday.textContent = todayDone + '/' + todayCks.length;
+
+    Array.prototype.forEach.call(document.querySelectorAll('.tl'), function (li) {
+      var ck = li.querySelector('.ck');
+      li.classList.toggle('done', !!(ck && ck.checked));
+    });
+  }
+
+  // note
+  var note = document.getElementById('note');
+  var savedText = document.getElementById('saved');
+  var t = null;
+  note.value = state.note;
+  note.addEventListener('input', function () {
+    state.note = note.value;
+    savedText.textContent = '저장 중…';
+    clearTimeout(t);
+    t = setTimeout(function () {
+      save();
+      savedText.textContent = '저장됨 ✓';
+      setTimeout(function () { savedText.textContent = ''; }, 1600);
+    }, 350);
+  });
+
+  // tabs
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var order = tabs.map(function (b) { return b.dataset.tab; });
+
+  function setTab(name, scroll) {
+    if (order.indexOf(name) === -1) name = 'today';
+    tabs.forEach(function (b) {
+      var on = b.dataset.tab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panels.forEach(function (p) {
+      p.classList.toggle('active', p.id === 'panel-' + name);
+    });
+    var active = document.querySelector('.tab.active');
+    if (active && active.scrollIntoView) {
+      try { active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {}
+    }
+    state.tab = name;
+    save();
+    if (scroll) {
+      var tabsBar = document.querySelector('.tabs');
+      var y = tabsBar.getBoundingClientRect().top + window.pageYOffset - 4;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  }
+
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.dataset.tab, true); });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (b) {
+    b.addEventListener('click', function () { setTab(b.dataset.goto, true); });
+  });
+
+  // swipe between tabs
+  var sx = 0, sy = 0, tracking = false;
+  var main = document.querySelector('main');
+  main.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { tracking = false; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  main.addEventListener('touchend', function (e) {
+    if (!tracking) return;
+    tracking = false;
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 62 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      var i = order.indexOf(state.tab);
+      var next = dx < 0 ? i + 1 : i - 1;
+      if (next >= 0 && next < order.length) setTab(order[next], false);
+    }
+  }, { passive: true });
+
+  // mask patient names
+  var maskBtn = document.getElementById('maskBtn');
+  function applyMask() {
+    document.body.classList.toggle('masked', state.masked);
+    maskBtn.setAttribute('aria-pressed', state.masked ? 'true' : 'false');
+    maskBtn.textContent = state.masked ? '👀 보기' : '🙈 가리기';
+  }
+  maskBtn.addEventListener('click', function () {
+    state.masked = !state.masked;
+    save();
+    applyMask();
+  });
+
+  // reset
+  var resetBtn = document.getElementById('resetBtn');
+  resetBtn.addEventListener('click', function () {
+    if (!window.confirm('체크한 것과 메모를 모두 지울까요?')) return;
+    state = { checks: {}, note: '', tab: 'today', masked: false };
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  });
+
+  applyMask();
+  refresh();
+  setTab(state.tab, false);
+})();
+</script>
+</body>
+</html>
